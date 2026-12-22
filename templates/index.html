@@ -1,923 +1,838 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>FenôScan — Fenotipagem de Sementes</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FenôScan — Fenotipagem de Sementes</title>
 
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;800&display=swap');
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;800&display=swap');
 
-    :root {
-      --verde: #1a6b45;
-      --verde-cl: #2d9e68;
-      --verde-bg: #e8f5ee;
-      --creme: #f7f4ef;
-      --texto: #1a1a18;
-      --cinza: #6b6b67;
-      --borda: #d4d0c8;
-      --vermelho: #c0392b;
-      --card-bg: #ffffff;
-      --radius: 12px;
-      --mono: 'DM Mono', monospace;
-      --display: 'Syne', sans-serif;
-    }
+  :root {
+    --verde:     #1a6b45;
+    --verde-cl:  #2d9e68;
+    --verde-bg:  #e8f5ee;
+    --creme:     #f7f4ef;
+    --texto:     #1a1a18;
+    --cinza:     #6b6b67;
+    --borda:     #d4d0c8;
+    --vermelho:  #c0392b;
+    --card-bg:   #ffffff;
+    --radius:    12px;
+    --mono:      'DM Mono', monospace;
+    --display:   'Syne', sans-serif;
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: var(--display);
-      background: var(--creme);
-      color: var(--texto);
-      min-height: 100vh;
-      padding-bottom: 40px;
-    }
+  body {
+    font-family: var(--display);
+    background: var(--creme);
+    color: var(--texto);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
 
-    header {
-      background: var(--verde);
-      color: #fff;
-      padding: 20px 24px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+  header {
+    background: var(--verde);
+    color: #fff;
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--verde-cl);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-sub  { font-size: 10px; font-family: var(--mono); opacity: 0.7; letter-spacing: 1px; }
 
-    .logo-icon {
-      width: 36px;
-      height: 36px;
-      background: var(--verde-cl);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
+  #status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    transition: background 0.3s;
+  }
+  #status-dot.ok  { background: #4cd964; box-shadow: 0 0 8px #4cd96466; }
+  #status-dot.err { background: #ff3b30; }
 
-    .logo-text {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
+  main {
+    padding: 20px 16px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
 
-    .logo-sub {
-      font-size: 10px;
-      font-family: var(--mono);
-      opacity: 0.7;
-      letter-spacing: 1px;
-    }
+  .config-bar {
+    background: var(--card-bg);
+    border: 1px solid var(--borda);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  .config-bar span { color: var(--cinza); font-size: 11px; }
+  .config-bar input {
+    flex: 1;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--creme);
+    color: var(--texto);
+  }
 
-    #status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #ccc;
-      transition: background 0.3s;
-    }
+  .btn-small {
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
 
-    #status-dot.ok {
-      background: #4cd964;
-      box-shadow: 0 0 8px #4cd96466;
-    }
+  .instrucoes {
+    background: var(--verde-bg);
+    border-left: 3px solid var(--verde-cl);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--verde);
+    font-family: var(--mono);
+  }
+  .instrucoes strong {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--display);
+  }
 
-    #status-dot.err {
-      background: #ff3b30;
-    }
+  .capture-card {
+    background: var(--card-bg);
+    border: 1.5px dashed var(--borda);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
 
-    main {
-      padding: 20px 16px;
-      max-width: 560px;
-      margin: 0 auto;
-    }
+  .camera-btn {
+    display: inline-block;
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 32px;
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 12px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .camera-btn:active { transform: scale(0.98); }
+  .camera-btn:hover  { background: var(--verde-cl); }
 
-    .config-bar {
-      background: var(--card-bg);
-      border: 1px solid var(--borda);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-family: var(--mono);
-    }
+  #file-input { display: none; }
 
-    .config-bar span {
-      color: var(--cinza);
-      font-size: 11px;
-    }
+  .upload-hint {
+    font-size: 12px;
+    color: var(--cinza);
+    font-family: var(--mono);
+    margin-top: 4px;
+  }
 
-    .config-bar input {
-      flex: 1;
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-family: var(--mono);
-      font-size: 13px;
-      background: var(--creme);
-      color: var(--texto);
-    }
+  #preview-container { display: none; margin-bottom: 20px; }
+  #preview-container img {
+    width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--borda);
+    max-height: 320px;
+    object-fit: contain;
+    background: #000;
+  }
+  .preview-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--cinza);
+    margin-bottom: 6px;
+  }
 
-    .btn-small {
-      background: var(--verde);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-family: var(--mono);
-      cursor: pointer;
-      white-space: nowrap;
-    }
+  #btn-analisar {
+    display: none;
+    width: 100%;
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 18px;
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+  }
+  #btn-analisar:hover  { background: var(--verde-cl); }
+  #btn-analisar:disabled {
+    background: var(--borda);
+    color: var(--cinza);
+    cursor: not-allowed;
+  }
 
-    .instrucoes {
-      background: var(--verde-bg);
-      border-left: 3px solid var(--verde-cl);
-      border-radius: 0 8px 8px 0;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--verde);
-      font-family: var(--mono);
-    }
+  #loading { display: none; text-align: center; padding: 30px; }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--borda);
+    border-top-color: var(--verde);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--cinza);
+  }
 
-    .instrucoes strong {
-      font-weight: 500;
-      display: block;
-      margin-bottom: 4px;
-      font-family: var(--display);
-    }
+  #resultado { display: none; }
 
-    .capture-card {
-      background: var(--card-bg);
-      border: 1.5px dashed var(--borda);
-      border-radius: var(--radius);
-      padding: 32px 20px;
-      text-align: center;
-      margin-bottom: 20px;
-    }
+  .resultado-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
 
-    .camera-btn {
-      display: inline-block;
-      background: var(--verde);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius);
-      padding: 16px 32px;
-      font-family: var(--display);
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      margin-bottom: 12px;
-      transition: background 0.2s, transform 0.1s;
-    }
+  .resultado-titulo { font-size: 22px; font-weight: 800; }
 
-    .camera-btn:active {
-      transform: scale(0.98);
-    }
+  .resultado-total {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--cinza);
+    text-align: right;
+  }
 
-    .camera-btn:hover {
-      background: var(--verde-cl);
-    }
+  .summary-actions {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
 
-    #file-input {
-      display: none;
-    }
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn {
+    width: 100%;
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 700;
+  }
 
-    .upload-hint {
-      font-size: 12px;
-      color: var(--cinza);
-      font-family: var(--mono);
-      margin-top: 4px;
-    }
+  .primary-btn {
+    background: var(--verde);
+    color: #fff;
+    border: none;
+  }
 
-    #preview-container {
-      display: none;
-      margin-bottom: 20px;
-    }
+  .secondary-btn {
+    border: 2px solid var(--verde);
+    color: var(--verde);
+    background: transparent;
+  }
 
-    #preview-container img {
-      width: 100%;
-      border-radius: var(--radius);
-      border: 1px solid var(--borda);
-      max-height: 320px;
-      object-fit: contain;
-      background: #000;
-    }
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid var(--borda);
+    color: var(--cinza);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
 
-    .preview-label {
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--cinza);
-      margin-bottom: 6px;
-    }
+  .viewer-card,
+  .diagnostic-card,
+  .tabela-card,
+  .sementes-card {
+    background: var(--card-bg);
+    border: 1px solid var(--borda);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 16px;
+  }
 
-    #btn-analisar {
-      display: none;
-      width: 100%;
-      background: var(--verde);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius);
-      padding: 18px;
-      font-family: var(--display);
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-bottom: 20px;
-      letter-spacing: -0.3px;
-    }
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
 
-    #btn-analisar:hover {
-      background: var(--verde-cl);
-    }
+  .section-subtitle {
+    font-size: 11px;
+    color: var(--cinza);
+    font-family: var(--mono);
+    margin-top: -6px;
+    margin-bottom: 12px;
+  }
 
-    #btn-analisar:disabled {
-      background: var(--borda);
-      color: var(--cinza);
-      cursor: not-allowed;
-    }
+  .viewer-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 12px;
+    padding-bottom: 2px;
+  }
 
-    #loading {
-      display: none;
-      text-align: center;
-      padding: 30px;
-    }
+  .viewer-tab {
+    border: 1px solid var(--borda);
+    background: var(--creme);
+    color: var(--texto);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
 
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 3px solid var(--borda);
-      border-top-color: var(--verde);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px;
-    }
+  .viewer-tab.active {
+    background: var(--verde);
+    color: #fff;
+    border-color: var(--verde);
+  }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+  #img-etapa-principal {
+    width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--borda);
+    background: #000;
+    margin-bottom: 8px;
+    max-height: 340px;
+    object-fit: contain;
+  }
 
-    .loading-text {
-      font-size: 13px;
-      font-family: var(--mono);
-      color: var(--cinza);
-    }
+  .viewer-caption {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--cinza);
+  }
 
-    #resultado {
-      display: none;
-    }
+  .diagnostic-card summary {
+    cursor: pointer;
+    list-style: none;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .diagnostic-card summary::-webkit-details-marker { display: none; }
 
+  .diagnostic-grid,
+  .sementes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .diag-item,
+  .semente-item {
+    background: var(--creme);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 8px;
+  }
+
+  .diag-item img,
+  .semente-item img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: #000;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .diag-label,
+  .semente-label {
+    margin-top: 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--cinza);
+    text-align: center;
+  }
+
+  .tabela-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  thead {
+    background: var(--verde);
+    color: #fff;
+  }
+
+  thead th {
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  tbody tr { border-bottom: 1px solid var(--borda); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: var(--creme); }
+  tbody td {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .cor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cor-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+
+  .erro-box {
+    background: #fdf3f2;
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--vermelho);
+    margin-bottom: 16px;
+  }
+
+  .empty-state {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--cinza);
+    text-align: center;
+    padding: 10px 0 2px;
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 9999;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox img {
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #111;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    border: none;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 420px) {
     .resultado-header {
-      display: flex;
+      flex-direction: column;
       align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .resultado-titulo {
-      font-size: 22px;
-      font-weight: 800;
     }
 
     .resultado-total {
-      font-size: 12px;
-      font-family: var(--mono);
-      color: var(--cinza);
-      text-align: right;
-    }
-
-    .summary-actions {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .primary-btn,
-    .secondary-btn,
-    .ghost-btn {
-      width: 100%;
-      border-radius: var(--radius);
-      padding: 14px;
-      cursor: pointer;
-      font-family: var(--display);
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .primary-btn {
-      background: var(--verde);
-      color: #fff;
-      border: none;
-    }
-
-    .secondary-btn {
-      border: 2px solid var(--verde);
-      color: var(--verde);
-      background: transparent;
-    }
-
-    .ghost-btn {
-      background: transparent;
-      border: 1px solid var(--borda);
-      color: var(--cinza);
-      font-family: var(--mono);
-      font-size: 13px;
-    }
-
-    .viewer-card,
-    .diagnostic-card,
-    .tabela-card,
-    .sementes-card {
-      background: var(--card-bg);
-      border: 1px solid var(--borda);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    .section-subtitle {
-      font-size: 11px;
-      color: var(--cinza);
-      font-family: var(--mono);
-      margin-top: -6px;
-      margin-bottom: 12px;
-    }
-
-    .viewer-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 12px;
-      padding-bottom: 2px;
-    }
-
-    .viewer-tab {
-      border: 1px solid var(--borda);
-      background: var(--creme);
-      color: var(--texto);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .viewer-tab.active {
-      background: var(--verde);
-      color: #fff;
-      border-color: var(--verde);
-    }
-
-    #img-etapa-principal {
-      width: 100%;
-      border-radius: var(--radius);
-      border: 1px solid var(--borda);
-      background: #000;
-      margin-bottom: 8px;
-      max-height: 340px;
-      object-fit: contain;
-    }
-
-    .viewer-caption {
-      font-size: 12px;
-      font-family: var(--mono);
-      color: var(--cinza);
-    }
-
-    .diagnostic-card summary {
-      cursor: pointer;
-      list-style: none;
-      font-weight: 800;
-      font-size: 15px;
-    }
-
-    .diagnostic-card summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .diagnostic-grid,
-    .sementes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .diag-item,
-    .semente-item {
-      background: var(--creme);
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 8px;
-    }
-
-    .diag-item img,
-    .semente-item img {
-      width: 100%;
-      border-radius: 8px;
-      border: 1px solid var(--borda);
-      background: #000;
-      aspect-ratio: 1 / 1;
-      object-fit: contain;
-      cursor: zoom-in;
-    }
-
-    .diag-label,
-    .semente-label {
-      margin-top: 6px;
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--cinza);
-      text-align: center;
-    }
-
-    .tabela-wrapper {
-      overflow-x: auto;
-      border-radius: 10px;
-      border: 1px solid var(--borda);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    thead {
-      background: var(--verde);
-      color: #fff;
-    }
-
-    thead th {
-      padding: 10px 12px;
       text-align: left;
-      font-weight: 500;
-      white-space: nowrap;
     }
-
-    tbody tr {
-      border-bottom: 1px solid var(--borda);
-    }
-
-    tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    tbody tr:nth-child(even) {
-      background: var(--creme);
-    }
-
-    tbody td {
-      padding: 8px 12px;
-      white-space: nowrap;
-    }
-
-    .cor-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cor-box {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      flex-shrink: 0;
-    }
-
-    .erro-box {
-      background: #fdf3f2;
-      border: 1px solid #f5c6c2;
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      font-size: 13px;
-      font-family: var(--mono);
-      color: var(--vermelho);
-      margin-bottom: 16px;
-    }
-
-    .empty-state {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--cinza);
-      text-align: center;
-      padding: 10px 0 2px;
-    }
-
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 9999;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox img {
-      width: 100%;
-      max-width: 900px;
-      max-height: 90vh;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #111;
-    }
-
-    .lightbox-close {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    @media (max-width: 420px) {
-      .resultado-header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .resultado-total {
-        text-align: left;
-      }
-    }
-  </style>
+  }
+</style>
 </head>
-
 <body>
 
-  <header>
-    <div class="logo">
-      <div class="logo-icon">🌱</div>
-      <div>
-        <div class="logo-text">FenôScan</div>
-        <div class="logo-sub">FENOTIPAGEM DE SEMENTES</div>
-      </div>
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌱</div>
+    <div>
+      <div class="logo-text">FenôScan</div>
+      <div class="logo-sub">FENOTIPAGEM DE SEMENTES</div>
     </div>
-    <div id="status-dot" title="Status da API"></div>
-  </header>
+  </div>
+  <div id="status-dot" title="Status da API"></div>
+</header>
 
-  <main>
+<main>
 
-    <div class="config-bar">
-      <span>API:</span>
-      <input type="text" id="api-url" placeholder="http://192.168.x.x:5000">
-      <button class="btn-small" onclick="verificarStatus()">Testar</button>
-    </div>
-
-    <div class="instrucoes">
-      <strong>Como usar</strong>
-      1. Informe o IP do computador com a API acima<br>
-      2. Coloque as sementes na caixa com fundo branco<br>
-      3. Tire a foto com o celular posicionado acima<br>
-      4. Toque em “Analisar Sementes” para ver as etapas do processamento
-    </div>
-
-    <div class="capture-card">
-      <button class="camera-btn" onclick="abrirModalCamera()">📷 Fotografar Sementes</button>
-      <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;">
-        <div style="flex:1;height:1px;background:var(--borda);"></div>
-        <span style="font-size:11px;font-family:var(--mono);color:var(--cinza);">ou</span>
-        <div style="flex:1;height:1px;background:var(--borda);"></div>
-      </div>
-      <label class="camera-btn" for="file-input"
-        style="background:transparent;border:2px solid var(--verde);color:var(--verde);margin-top:10px;display:block;text-align:center;padding:14px;border-radius:var(--radius);cursor:pointer;font-weight:600;">
-        🗂 Escolher da Galeria
-      </label>
-      <input type="file" id="file-input" accept="image/*">
-      <div class="upload-hint">Escolha uma imagem salva no dispositivo</div>
-    </div>
-
-    <div id="preview-container">
-      <div class="preview-label">Imagem selecionada:</div>
-      <img id="preview-img" src="" alt="Preview">
-    </div>
-
-    <button id="btn-analisar" onclick="analisar()">🔬 Analisar Sementes</button>
-
-    <div id="loading">
-      <div class="spinner"></div>
-      <div class="loading-text">Processando imagem...<br>Aguarde</div>
-    </div>
-
-    <div id="resultado">
-      <div class="resultado-header">
-        <div>
-          <div class="resultado-titulo">Resultado</div>
-        </div>
-        <div class="resultado-total" id="total-label"></div>
-      </div>
-
-      <div class="summary-actions">
-        <button class="secondary-btn" id="btn-pdf" onclick="baixarPDF()">📄 Baixar Relatório PDF</button>
-        <button class="secondary-btn" id="btn-sementes-zip" onclick="baixarSementesZip()">🌱 Baixar Imagens das
-          Sementes</button>
-        <button class="secondary-btn" id="btn-diag-zip" onclick="baixarDiagnosticoZip()">🔬 Baixar Imagens de
-          Diagnóstico</button>
-        <button class="ghost-btn" id="btn-nova" onclick="resetar()">↩ Nova análise</button>
-      </div>
-
-      <div class="viewer-card">
-        <div class="section-title">Etapas principais</div>
-        <div class="section-subtitle">Toque nas abas para alternar a visualização</div>
-
-        <div class="viewer-tabs" id="viewer-tabs"></div>
-        <img id="img-etapa-principal" src="" alt="Etapa principal">
-        <div class="viewer-caption" id="viewer-caption">Etapa principal</div>
-      </div>
-
-      <details class="diagnostic-card">
-        <summary>Ver etapas detalhadas do processamento</summary>
-        <div class="diagnostic-grid" id="diagnostic-grid"></div>
-      </details>
-
-      <div class="tabela-card">
-        <div class="section-title">Tabela de sementes</div>
-        <div class="tabela-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Área (px)</th>
-                <th>Compr. (px)</th>
-                <th>Larg. (px)</th>
-                <th>Circ.</th>
-                <th>Asp.</th>
-                <th>Cor RGB</th>
-              </tr>
-            </thead>
-            <tbody id="tabela-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="sementes-card">
-        <div class="section-title">Sementes isoladas</div>
-        <div class="section-subtitle">Toque em uma imagem para ampliar</div>
-        <div class="sementes-grid" id="sementes-grid"></div>
-      </div>
-    </div>
-
-  </main>
-
-  <div class="lightbox" id="lightbox" onclick="fecharLightbox(event)">
-    <button class="lightbox-close" type="button" onclick="fecharLightbox(event)">×</button>
-    <img id="lightbox-img" src="" alt="Imagem ampliada">
+  <div class="config-bar">
+    <span>API:</span>
+    <input type="text" id="api-url" placeholder="http://192.168.x.x:5000">
+    <button class="btn-small" onclick="verificarStatus()">Testar</button>
   </div>
 
-  <script>
-    let imagemSelecionada = null;
-    let pdfUrl = null;
+  <div class="instrucoes">
+    <strong>Como usar</strong>
+    1. Informe o IP do computador com a API acima<br>
+    2. Coloque as sementes na caixa com fundo branco<br>
+    3. Tire a foto com o celular posicionado acima<br>
+    4. Toque em “Analisar Sementes” para ver as etapas do processamento
+  </div>
 
-    const apiInput = document.getElementById("api-url");
-    const urlSalva = localStorage.getItem("fenoscan_api_url");
+  <div class="capture-card">
+    <button class="camera-btn" onclick="abrirModalCamera()">📷 Fotografar Sementes</button>
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;">
+      <div style="flex:1;height:1px;background:var(--borda);"></div>
+      <span style="font-size:11px;font-family:var(--mono);color:var(--cinza);">ou</span>
+      <div style="flex:1;height:1px;background:var(--borda);"></div>
+    </div>
+    <label class="camera-btn" for="file-input" style="background:transparent;border:2px solid var(--verde);color:var(--verde);margin-top:10px;display:block;text-align:center;padding:14px;border-radius:var(--radius);cursor:pointer;font-weight:600;">
+      🗂 Escolher da Galeria
+    </label>
+    <input type="file" id="file-input" accept="image/*">
+    <div class="upload-hint">Escolha uma imagem salva no dispositivo</div>
+  </div>
 
-    if (urlSalva) {
-      apiInput.value = urlSalva;
-    } else if (window.location.protocol.startsWith("http")) {
-      apiInput.value = window.location.origin;
-    }
+  <div id="preview-container">
+    <div class="preview-label">Imagem selecionada:</div>
+    <img id="preview-img" src="" alt="Preview">
+  </div>
 
-    function getApiUrl() {
-      const url = apiInput.value.trim().replace(/\/$/, "");
-      if (!url) {
-        alert("Informe o endereço da API primeiro.");
-        return null;
-      }
-      localStorage.setItem("fenoscan_api_url", url);
-      return url;
-    }
+  <button id="btn-analisar" onclick="analisar()">🔬 Analisar Sementes</button>
 
-    function mostrar(id) { document.getElementById(id).style.display = "block"; }
-    function esconder(id) { document.getElementById(id).style.display = "none"; }
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Processando imagem...<br>Aguarde</div>
+  </div>
 
-    async function verificarStatus() {
-      const url = getApiUrl();
-      if (!url) return;
+  <div id="resultado">
+    <div class="resultado-header">
+      <div>
+        <div class="resultado-titulo">Resultado</div>
+      </div>
+      <div class="resultado-total" id="total-label"></div>
+    </div>
 
-      const dot = document.getElementById("status-dot");
-      dot.className = "";
+    <div class="summary-actions">
+      <button class="secondary-btn" id="btn-pdf" onclick="baixarPDF()">📄 Baixar Relatório PDF</button>
+      <button class="secondary-btn" id="btn-sementes-zip" onclick="baixarSementesZip()">🌱 Baixar Imagens das Sementes</button>
+      <button class="secondary-btn" id="btn-diag-zip" onclick="baixarDiagnosticoZip()">🔬 Baixar Imagens de Diagnóstico</button>
+      <button class="ghost-btn" id="btn-nova" onclick="resetar()">↩ Nova análise</button>
+    </div>
 
-      try {
-        const res = await fetch(`${url}/status`);
-        dot.className = res.ok ? "ok" : "err";
-      } catch {
-        dot.className = "err";
-        alert("Não foi possível conectar à API. Verifique o IP e se a API está rodando.");
-      }
-    }
+    <div class="viewer-card">
+      <div class="section-title">Etapas principais</div>
+      <div class="section-subtitle">Toque nas abas para alternar a visualização</div>
 
-    window.addEventListener("load", () => {
-      if (apiInput.value) verificarStatus();
+      <div class="viewer-tabs" id="viewer-tabs"></div>
+      <img id="img-etapa-principal" src="" alt="Etapa principal">
+      <div class="viewer-caption" id="viewer-caption">Etapa principal</div>
+    </div>
+
+    <details class="diagnostic-card">
+      <summary>Ver etapas detalhadas do processamento</summary>
+      <div class="diagnostic-grid" id="diagnostic-grid"></div>
+    </details>
+
+    <div class="tabela-card">
+      <div class="section-title">Tabela de sementes</div>
+      <div class="tabela-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Área (px)</th>
+              <th>Compr. (px)</th>
+              <th>Larg. (px)</th>
+              <th>Circ.</th>
+              <th>Asp.</th>
+              <th>Cor RGB</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sementes-card">
+      <div class="section-title">Sementes isoladas</div>
+      <div class="section-subtitle">Toque em uma imagem para ampliar</div>
+      <div class="sementes-grid" id="sementes-grid"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="lightbox" id="lightbox" onclick="fecharLightbox(event)">
+  <button class="lightbox-close" type="button" onclick="fecharLightbox(event)">×</button>
+  <img id="lightbox-img" src="" alt="Imagem ampliada">
+</div>
+
+<script>
+let imagemSelecionada = null;
+let pdfUrl = null;
+
+const apiInput = document.getElementById("api-url");
+const urlSalva = localStorage.getItem("fenoscan_api_url");
+
+if (urlSalva) {
+  apiInput.value = urlSalva;
+} else if (window.location.protocol.startsWith("http")) {
+  apiInput.value = window.location.origin;
+}
+
+function getApiUrl() {
+  const url = apiInput.value.trim().replace(/\/$/, "");
+  if (!url) {
+    alert("Informe o endereço da API primeiro.");
+    return null;
+  }
+  localStorage.setItem("fenoscan_api_url", url);
+  return url;
+}
+
+function mostrar(id)  { document.getElementById(id).style.display = "block"; }
+function esconder(id) { document.getElementById(id).style.display = "none"; }
+
+async function verificarStatus() {
+  const url = getApiUrl();
+  if (!url) return;
+
+  const dot = document.getElementById("status-dot");
+  dot.className = "";
+
+  try {
+    const res = await fetch(`${url}/status`);
+    dot.className = res.ok ? "ok" : "err";
+  } catch {
+    dot.className = "err";
+    alert("Não foi possível conectar à API. Verifique o IP e se a API está rodando.");
+  }
+}
+
+window.addEventListener("load", () => {
+  if (apiInput.value) verificarStatus();
+});
+
+document.getElementById("file-input").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  imagemSelecionada = file;
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById("preview-img").src = ev.target.result;
+    mostrar("preview-container");
+  };
+  reader.readAsDataURL(file);
+
+  esconder("resultado");
+  mostrar("btn-analisar");
+  esconder("btn-pdf");
+  esconder("btn-nova");
+
+  removerErro();
+});
+
+async function analisar() {
+  const url = getApiUrl();
+  if (!url || !imagemSelecionada) return;
+
+  removerErro();
+
+  const btn = document.getElementById("btn-analisar");
+  btn.disabled = true;
+
+  esconder("btn-analisar");
+  esconder("resultado");
+  mostrar("loading");
+
+  try {
+    const formData = new FormData();
+    formData.append("imagem", imagemSelecionada);
+
+    const res = await fetch(`${url}/analisar`, {
+      method: "POST",
+      body: formData
     });
 
-    document.getElementById("file-input").addEventListener("change", function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
+    const dados = await res.json();
 
-      imagemSelecionada = file;
+    esconder("loading");
 
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        document.getElementById("preview-img").src = ev.target.result;
-        mostrar("preview-container");
-      };
-      reader.readAsDataURL(file);
-
-      esconder("resultado");
+    if (!res.ok) {
+      mostrarErro(dados.erro || "Erro desconhecido.");
+      btn.disabled = false;
       mostrar("btn-analisar");
-      esconder("btn-pdf");
-      esconder("btn-nova");
-
-      removerErro();
-    });
-
-    async function analisar() {
-      const url = getApiUrl();
-      if (!url || !imagemSelecionada) return;
-
-      removerErro();
-
-      const btn = document.getElementById("btn-analisar");
-      btn.disabled = true;
-
-      esconder("btn-analisar");
-      esconder("resultado");
-      mostrar("loading");
-
-      try {
-        const formData = new FormData();
-        formData.append("imagem", imagemSelecionada);
-
-        const res = await fetch(`${url}/analisar`, {
-          method: "POST",
-          body: formData
-        });
-
-        const dados = await res.json();
-
-        esconder("loading");
-
-        if (!res.ok) {
-          mostrarErro(dados.erro || "Erro desconhecido.");
-          btn.disabled = false;
-          mostrar("btn-analisar");
-          return;
-        }
-
-        exibirResultado(dados);
-        btn.disabled = false;
-
-      } catch (err) {
-        esconder("loading");
-        mostrarErro("Falha de conexão: " + err.message);
-        btn.disabled = false;
-        mostrar("btn-analisar");
-      }
+      return;
     }
 
-    function exibirResultado(dados) {
-      pdfUrl = dados.pdf_url || null;
-      document.getElementById("total-label").textContent =
-        `${dados.total_sementes} semente(s) detectada(s)`;
+    exibirResultado(dados);
+    btn.disabled = false;
 
-      const unidade = dados.escala?.unidade || "px";
-      montarViewerPrincipal(dados.imagens || {});
-      montarDiagnosticos(dados.imagens || {});
-      montarTabela(dados.sementes || [], unidade);
-      montarSementesIsoladas(dados.sementes || []);
+  } catch (err) {
+    esconder("loading");
+    mostrarErro("Falha de conexão: " + err.message);
+    btn.disabled = false;
+    mostrar("btn-analisar");
+  }
+}
 
-      mostrar("resultado");
-      mostrar("btn-pdf");
-      mostrar("btn-nova");
-      mostrar("btn-sementes-zip");
-      mostrar("btn-diag-zip");
+function exibirResultado(dados) {
+  pdfUrl = dados.pdf_url || null;
+  document.getElementById("total-label").textContent =
+  `${dados.total_sementes} semente(s) detectada(s)`;
+  
+  const unidade = dados.escala?.unidade || "px";
+  montarViewerPrincipal(dados.imagens || {});
+  montarDiagnosticos(dados.imagens || {});
+  montarTabela(dados.sementes || [], unidade);
+  montarSementesIsoladas(dados.sementes || []);
 
-      document.getElementById("resultado").scrollIntoView({ behavior: "smooth" });
+  mostrar("resultado");
+  mostrar("btn-pdf");
+  mostrar("btn-nova");
+  mostrar("btn-sementes-zip");
+  mostrar("btn-diag-zip");
+
+  document.getElementById("resultado").scrollIntoView({ behavior: "smooth" });
+}
+
+function montarViewerPrincipal(imagens) {
+  const etapas = [
+    { key: "original",  label: "Original" },
+    { key: "cinza",     label: "Cinza" },
+    { key: "opening",   label: "Opening" },
+    { key: "marcacoes", label: "Marcações" }
+  ].filter(etapa => imagens[etapa.key]);
+
+  const tabs = document.getElementById("viewer-tabs");
+  const img = document.getElementById("img-etapa-principal");
+  const caption = document.getElementById("viewer-caption");
+
+  tabs.innerHTML = "";
+
+  if (!etapas.length) {
+    img.src = "";
+    caption.textContent = "Nenhuma imagem principal disponível.";
+    return;
+  }
+
+  etapas.forEach((etapa, index) => {
+    const btn = document.createElement("button");
+    btn.className = "viewer-tab";
+    btn.textContent = etapa.label;
+
+    btn.onclick = () => {
+      img.src = imagens[etapa.key];
+      img.onclick = () => abrirLightbox(imagens[etapa.key]);
+      caption.textContent = etapa.label;
+      document.querySelectorAll(".viewer-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+
+    tabs.appendChild(btn);
+
+    if (index === 0) {
+      btn.click();
     }
+  });
+}
 
-    function montarViewerPrincipal(imagens) {
-      const etapas = [
-        { key: "original", label: "Original" },
-        { key: "cinza", label: "Cinza" },
-        { key: "opening", label: "Opening" },
-        { key: "marcacoes", label: "Marcações" }
-      ].filter(etapa => imagens[etapa.key]);
+function montarDiagnosticos(imagens) {
+  const grid = document.getElementById("diagnostic-grid");
+  grid.innerHTML = "";
 
-      const tabs = document.getElementById("viewer-tabs");
-      const img = document.getElementById("img-etapa-principal");
-      const caption = document.getElementById("viewer-caption");
+  const itens = [
+    ["blurred", "Blurred"],
+    ["thresh", "Threshold"],
+    ["thresh_filled", "Threshold preenchido"],
+    ["sure_bg", "Fundo seguro"],
+    ["dist_transform", "Distance transform"],
+    ["sure_fg", "Frente segura"],
+    ["unknown", "Região desconhecida"]
+  ];
 
-      tabs.innerHTML = "";
+  const disponiveis = itens.filter(([key]) => imagens[key]);
 
-      if (!etapas.length) {
-        img.src = "";
-        caption.textContent = "Nenhuma imagem principal disponível.";
-        return;
-      }
+  if (!disponiveis.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Nenhuma etapa detalhada disponível.</div>`;
+    return;
+  }
 
-      etapas.forEach((etapa, index) => {
-        const btn = document.createElement("button");
-        btn.className = "viewer-tab";
-        btn.textContent = etapa.label;
-
-        btn.onclick = () => {
-          img.src = imagens[etapa.key];
-          img.onclick = () => abrirLightbox(imagens[etapa.key]);
-          caption.textContent = etapa.label;
-          document.querySelectorAll(".viewer-tab").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-        };
-
-        tabs.appendChild(btn);
-
-        if (index === 0) {
-          btn.click();
-        }
-      });
-    }
-
-    function montarDiagnosticos(imagens) {
-      const grid = document.getElementById("diagnostic-grid");
-      grid.innerHTML = "";
-
-      const itens = [
-        ["blurred", "Blurred"],
-        ["thresh", "Threshold"],
-        ["thresh_filled", "Threshold preenchido"],
-        ["sure_bg", "Fundo seguro"],
-        ["dist_transform", "Distance transform"],
-        ["sure_fg", "Frente segura"],
-        ["unknown", "Região desconhecida"]
-      ];
-
-      const disponiveis = itens.filter(([key]) => imagens[key]);
-
-      if (!disponiveis.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Nenhuma etapa detalhada disponível.</div>`;
-        return;
-      }
-
-      disponiveis.forEach(([key, label]) => {
-        const card = document.createElement("div");
-        card.className = "diag-item";
-        card.innerHTML = `
+  disponiveis.forEach(([key, label]) => {
+    const card = document.createElement("div");
+    card.className = "diag-item";
+    card.innerHTML = `
       <img src="${imagens[key]}" alt="${label}">
       <div class="diag-label">${label}</div>
     `;
 
-        const img = card.querySelector("img");
-        img.onclick = () => abrirLightbox(imagens[key]);
+    const img = card.querySelector("img");
+    img.onclick = () => abrirLightbox(imagens[key]);
 
-        grid.appendChild(card);
-      });
-    }
+    grid.appendChild(card);
+  });
+}
 
-    function montarTabela(sementes, unidade = "px") {
-      const thead = document.querySelector("table thead tr");
-      const tbody = document.getElementById("tabela-body");
-      thead.innerHTML = `
+function montarTabela(sementes, unidade = "px") {
+  const thead = document.querySelector("table thead tr");
+  const tbody = document.getElementById("tabela-body");
+  thead.innerHTML = `
     <th>ID</th>
     <th>Área (${unidade}²)</th>
     <th>Compr. (${unidade})</th>
@@ -926,22 +841,22 @@
     <th>Asp.</th>
     <th>Cor RGB</th>
   `;
-      tbody.innerHTML = "";
+  tbody.innerHTML = "";
 
-      if (!sementes.length) {
-        tbody.innerHTML = `
+  if (!sementes.length) {
+    tbody.innerHTML = `
       <tr>
         <td colspan="7" style="text-align:center;color:#6b6b67;">Nenhuma semente encontrada.</td>
       </tr>
     `;
-        return;
-      }
+    return;
+  }
 
-      sementes.forEach(s => {
-        const [r, g, b] = s.cor_rgb || [0, 0, 0];
-        const hex = "#" + [r, g, b].map(v => Number(v).toString(16).padStart(2, "0")).join("");
+  sementes.forEach(s => {
+    const [r, g, b] = s.cor_rgb || [0, 0, 0];
+    const hex = "#" + [r, g, b].map(v => Number(v).toString(16).padStart(2, "0")).join("");
 
-        tbody.innerHTML += `
+    tbody.innerHTML += `
       <tr>
         <td>${s.id}</td>
         <td>${Number(s.area).toFixed(unidade === "mm" ? 2 : 0)}</td>
@@ -957,21 +872,21 @@
         </td>
       </tr>
     `;
-      });
-      const n = sementes.length;
-      const avg = (fn) => sementes.reduce((acc, s) => acc + fn(s), 0) / n;
+  });
+  const n = sementes.length;
+  const avg = (fn) => sementes.reduce((acc, s) => acc + fn(s), 0) / n;
 
-      const mArea = avg(s => s.area);
-      const mComp = avg(s => s.comprimento);
-      const mLarg = avg(s => s.largura);
-      const mCirc = avg(s => s.circularidade);
-      const mAsp = avg(s => s.razao_aspecto);
-      const mR = avg(s => (s.cor_rgb || [0, 0, 0])[0]);
-      const mG = avg(s => (s.cor_rgb || [0, 0, 0])[1]);
-      const mB = avg(s => (s.cor_rgb || [0, 0, 0])[2]);
-      const mHex = "#" + [mR, mG, mB].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const mArea  = avg(s => s.area);
+  const mComp  = avg(s => s.comprimento);
+  const mLarg  = avg(s => s.largura);
+  const mCirc  = avg(s => s.circularidade);
+  const mAsp   = avg(s => s.razao_aspecto);
+  const mR     = avg(s => (s.cor_rgb || [0,0,0])[0]);
+  const mG     = avg(s => (s.cor_rgb || [0,0,0])[1]);
+  const mB     = avg(s => (s.cor_rgb || [0,0,0])[2]);
+  const mHex = "#" + [mR, mG, mB].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 
-      tbody.innerHTML += `
+  tbody.innerHTML += `
     <tr style="background:#e8f5ee; font-weight:600; border-top: 2px solid var(--verde);">
       <td style="color:var(--verde);">Média</td>
       <td>${mArea.toFixed(unidade === "mm" ? 2 : 0)}</td>
@@ -987,330 +902,309 @@
       </td>
     </tr>
   `;
-    }
+}
 
 
 
-    function montarSementesIsoladas(sementes) {
-      const grid = document.getElementById("sementes-grid");
-      grid.innerHTML = "";
+function montarSementesIsoladas(sementes) {
+  const grid = document.getElementById("sementes-grid");
+  grid.innerHTML = "";
 
-      const comRecorte = sementes.filter(s => s.recorte_url);
+  const comRecorte = sementes.filter(s => s.recorte_url);
 
-      if (!comRecorte.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Nenhum recorte disponível.</div>`;
-        return;
-      }
+  if (!comRecorte.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Nenhum recorte disponível.</div>`;
+    return;
+  }
 
-      comRecorte.forEach(s => {
-        const card = document.createElement("div");
-        card.className = "semente-item";
-        card.innerHTML = `
+  comRecorte.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "semente-item";
+    card.innerHTML = `
       <img src="${s.recorte_url}" alt="Semente ${s.id}">
       <div class="semente-label">Semente ${s.id}</div>
     `;
 
-        const img = card.querySelector("img");
-        img.onclick = () => abrirLightbox(s.recorte_url);
+    const img = card.querySelector("img");
+    img.onclick = () => abrirLightbox(s.recorte_url);
 
-        grid.appendChild(card);
-      });
-    }
+    grid.appendChild(card);
+  });
+}
 
-    function baixarPDF() {
-      if (pdfUrl) {
-        window.open(pdfUrl, "_blank");
-        return;
-      }
+function baixarPDF() {
+  if (pdfUrl) {
+    window.open(pdfUrl, "_blank");
+    return;
+  }
 
-      const url = getApiUrl();
-      if (!url) return;
-      window.open(`${url}/relatorio`, "_blank");
-    }
+  const url = getApiUrl();
+  if (!url) return;
+  window.open(`${url}/relatorio`, "_blank");
+}
 
-    function baixarSementesZip() {
-      const url = getApiUrl();
-      if (!url) return;
-      window.open(`${url}/download/sementes`, "_blank");
-    }
+function baixarSementesZip() {
+  const url = getApiUrl();
+  if (!url) return;
+  window.open(`${url}/download/sementes`, "_blank");
+}
 
-    function baixarDiagnosticoZip() {
-      const url = getApiUrl();
-      if (!url) return;
-      window.open(`${url}/download/diagnostico`, "_blank");
-    }
+function baixarDiagnosticoZip() {
+  const url = getApiUrl();
+  if (!url) return;
+  window.open(`${url}/download/diagnostico`, "_blank");
+}
 
-    function resetar() {
-      imagemSelecionada = null;
-      pdfUrl = null;
+function resetar() {
+  imagemSelecionada = null;
+  pdfUrl = null;
 
-      document.getElementById("file-input").value = "";
-      document.getElementById("preview-img").src = "";
+  document.getElementById("file-input").value = "";
+  document.getElementById("preview-img").src = "";
 
-      esconder("preview-container");
-      esconder("btn-analisar");
-      esconder("resultado");
-      esconder("btn-pdf");
-      esconder("btn-nova");
-      esconder("loading");
-      esconder("btn-sementes-zip");
-      esconder("btn-diag-zip");
+  esconder("preview-container");
+  esconder("btn-analisar");
+  esconder("resultado");
+  esconder("btn-pdf");
+  esconder("btn-nova");
+  esconder("loading");
+  esconder("btn-sementes-zip");
+  esconder("btn-diag-zip");
 
-      document.getElementById("btn-analisar").disabled = false;
+  document.getElementById("btn-analisar").disabled = false;
 
-      removerErro();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  removerErro();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-    function mostrarErro(msg) {
-      removerErro();
-      const div = document.createElement("div");
-      div.className = "erro-box";
-      div.id = "erro-box";
-      div.textContent = "⚠ " + msg;
-      document.querySelector("main").insertBefore(div, document.getElementById("loading"));
-    }
+function mostrarErro(msg) {
+  removerErro();
+  const div = document.createElement("div");
+  div.className = "erro-box";
+  div.id = "erro-box";
+  div.textContent = "⚠ " + msg;
+  document.querySelector("main").insertBefore(div, document.getElementById("loading"));
+}
 
-    function removerErro() {
-      const erro = document.getElementById("erro-box");
-      if (erro) erro.remove();
-    }
+function removerErro() {
+  const erro = document.getElementById("erro-box");
+  if (erro) erro.remove();
+}
 
-    function abrirLightbox(src) {
-      if (!src) return;
-      document.getElementById("lightbox-img").src = src;
-      document.getElementById("lightbox").classList.add("open");
-    }
+function abrirLightbox(src) {
+  if (!src) return;
+  document.getElementById("lightbox-img").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
 
-    function fecharLightbox(event) {
-      event.stopPropagation();
-      document.getElementById("lightbox").classList.remove("open");
-      document.getElementById("lightbox-img").src = "";
-    }
+function fecharLightbox(event) {
+  event.stopPropagation();
+  document.getElementById("lightbox").classList.remove("open");
+  document.getElementById("lightbox-img").src = "";
+}
 
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
-        document.getElementById("lightbox").classList.remove("open");
-        document.getElementById("lightbox-img").src = "";
-      }
-    });
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    document.getElementById("lightbox").classList.remove("open");
+    document.getElementById("lightbox-img").src = "";
+  }
+});
 
-    // ── Câmera ──────────────────────────────────────────────────────
-    let streamCamera = null;
-    let contagemTimer = null;
-    const SEGUNDOS_CONTAGEM = 5;
+// ── Câmera ──────────────────────────────────────────────────────
+let streamCamera = null;
+let contagemTimer = null;
+const SEGUNDOS_CONTAGEM = 5;
 
-    async function abrirModalCamera() {
-      const modal = document.getElementById("modal-camera");
-      const video = document.getElementById("camera-video");
-      const status = document.getElementById("camera-status");
+async function abrirModalCamera() {
+  const modal = document.getElementById("modal-camera");
+  const video = document.getElementById("camera-video");
+  const status = document.getElementById("camera-status");
 
-      modal.style.display = "flex";
-      status.textContent = "Abrindo câmera...";
+  modal.style.display = "flex";
+  status.textContent = "Abrindo câmera...";
 
-      try {
+  try {
         streamCamera = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" }, width: { ideal: 4032 }, height: { ideal: 3024 } },
           audio: false
         });
-
-        // --- O NOVO BLOCO ENTRA EXATAMENTE AQUI ---
         try {
           const track = streamCamera.getVideoTracks()[0];
           const capabilities = track.getCapabilities();
-          const restricoesAvancadas = {};
-
-          // 1. Tenta aplicar Zoom
           if (capabilities.zoom) {
-            restricoesAvancadas.zoom = Math.min(2.0, capabilities.zoom.max);
-          }
-
-
-          // Aplica as restrições se houver alguma
-          if (Object.keys(restricoesAvancadas).length > 0) {
-            await track.applyConstraints({ advanced: [restricoesAvancadas] });
-            status.textContent = "📐 Ajustes aplicados. Posicione as sementes.\nToque em Fotografar quando estiver pronto.";
+            const zoomAlvo = Math.min(2.0, capabilities.zoom.max);
+            await track.applyConstraints({ advanced: [{ zoom: zoomAlvo }] });
+            status.textContent = `🔍 Zoom ${zoomAlvo}x ativo.`;
           } else {
-            status.textContent = "⚠ Ajustes avançados não suportados. Use câmera manualmente.";
+            status.textContent = "⚠ Zoom não suportado. Use câmera 1x manualmente.";
           }
         } catch (e) {
-          console.warn("Ajustes avançados falharam:", e);
+          console.warn("Zoom falhou:", e);
         }
-        // --- FIM DO NOVO BLOCO ---
+    video.srcObject = streamCamera;
+    status.textContent = "📐 Posicione as sementes no campo de visão.\nToque em Fotografar quando estiver pronto.";
+    document.getElementById("btn-disparar").disabled = false;
+  } catch (err) {
+    status.textContent = "⚠ Não foi possível acessar a câmera: " + err.message;
+    document.getElementById("btn-disparar").disabled = true;
+  }
+}
 
-        video.srcObject = streamCamera;
+function cancelarCamera() {
+  pararStream();
+  clearInterval(contagemTimer);
+  document.getElementById("modal-camera").style.display = "none";
+  document.getElementById("contador-wrapper").style.display = "none";
+  document.getElementById("btn-disparar").disabled = false;
+  document.getElementById("btn-disparar").textContent = "📷 Fotografar";
+}
 
-        // Atualiza o status caso não tenha caído nas restrições acima
-        if (!status.textContent.includes("Ajustes aplicados")) {
-          status.textContent = "📐 Posicione as sementes no campo de visão.\nToque em Fotografar quando estiver pronto.";
-        }
+function pararStream() {
+  if (streamCamera) {
+    streamCamera.getTracks().forEach(t => t.stop());
+    streamCamera = null;
+  }
+}
 
-        document.getElementById("btn-disparar").disabled = false;
-      } catch (err) {
-        status.textContent = "⚠ Não foi possível acessar a câmera: " + err.message;
-        document.getElementById("btn-disparar").disabled = true;
-      }
-    }
+function iniciarContagem() {
+  const wrapper  = document.getElementById("contador-wrapper");
+  const numero   = document.getElementById("contador-numero");
+  const circulo  = document.getElementById("contador-circulo");
+  const status   = document.getElementById("camera-status");
+  const btnDisp  = document.getElementById("btn-disparar");
+  const perimetro = 188.5; // 2π × 30
 
-    function cancelarCamera() {
-      pararStream();
+  btnDisp.disabled = true;
+  btnDisp.textContent = "Aguarde...";
+  wrapper.style.display = "block";
+  status.textContent = "🔒 Coloque o celular na caixa e feche.\nA foto será tirada em:";
+
+  let restante = SEGUNDOS_CONTAGEM;
+  numero.textContent = restante;
+  circulo.style.strokeDashoffset = 0;
+
+  contagemTimer = setInterval(() => {
+    restante--;
+    numero.textContent = restante;
+
+    const progresso = (SEGUNDOS_CONTAGEM - restante) / SEGUNDOS_CONTAGEM;
+    circulo.style.strokeDashoffset = perimetro * progresso;
+
+    if (restante <= 0) {
       clearInterval(contagemTimer);
-      document.getElementById("modal-camera").style.display = "none";
-      document.getElementById("contador-wrapper").style.display = "none";
-      document.getElementById("btn-disparar").disabled = false;
-      document.getElementById("btn-disparar").textContent = "📷 Fotografar";
+      tirarFoto();
+    }
+  }, 1000);
+}
+
+function tirarFoto() {
+  const video  = document.getElementById("camera-video");
+  const status = document.getElementById("camera-status");
+
+  // Som de clique
+  tocarClique();
+
+  // Captura o frame atual
+  const canvas = document.createElement("canvas");
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+
+  canvas.toBlob(blob => {
+    const arquivo = new File([blob], "captura.jpg", { type: "image/jpeg" });
+    imagemSelecionada = arquivo;
+
+    // Mostra preview
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById("preview-img").src = ev.target.result;
+      mostrar("preview-container");
+    };
+    reader.readAsDataURL(arquivo);
+
+    pararStream();
+    document.getElementById("modal-camera").style.display = "none";
+    document.getElementById("contador-wrapper").style.display = "none";
+
+    esconder("resultado");
+    mostrar("btn-analisar");
+    removerErro();
+
+    status.textContent = "";
+  }, "image/jpeg", 0.95);
+}
+
+function tocarClique() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Clique mecânico sintético
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
+    const data   = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
     }
 
-    function pararStream() {
-      if (streamCamera) {
-        streamCamera.getTracks().forEach(t => t.stop());
-        streamCamera = null;
-      }
-    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
 
-    function iniciarContagem() {
-      const wrapper = document.getElementById("contador-wrapper");
-      const numero = document.getElementById("contador-numero");
-      const circulo = document.getElementById("contador-circulo");
-      const status = document.getElementById("camera-status");
-      const btnDisp = document.getElementById("btn-disparar");
-      const perimetro = 188.5; // 2π × 30
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(1.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
 
-      btnDisp.disabled = true;
-      btnDisp.textContent = "Aguarde...";
-      wrapper.style.display = "block";
-      status.textContent = "🔒 Coloque o celular na caixa e feche.\nA foto será tirada em:";
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+  } catch (e) {
+    console.warn("Som não disponível:", e);
+  }
+}
+</script>
 
-      let restante = SEGUNDOS_CONTAGEM;
-      numero.textContent = restante;
-      circulo.style.strokeDashoffset = 0;
-
-      contagemTimer = setInterval(() => {
-        restante--;
-        numero.textContent = restante;
-
-        const progresso = (SEGUNDOS_CONTAGEM - restante) / SEGUNDOS_CONTAGEM;
-        circulo.style.strokeDashoffset = perimetro * progresso;
-
-        if (restante <= 0) {
-          clearInterval(contagemTimer);
-          tirarFoto();
-        }
-      }, 1000);
-    }
-
-    function tirarFoto() {
-      const video = document.getElementById("camera-video");
-      const status = document.getElementById("camera-status");
-
-      // Som de clique
-      tocarClique();
-
-      // Captura o frame atual
-      // Captura o frame atual
-      const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
-      const ctx = canvas.getContext("2d");
-
-      // Removida correção de cor via software para preservar qualidade original
-
-      ctx.drawImage(video, 0, 0);
-
-      canvas.toBlob(blob => {
-        const arquivo = new File([blob], "captura.jpg", { type: "image/jpeg" });
-        imagemSelecionada = arquivo;
-
-        // Mostra preview
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById("preview-img").src = ev.target.result;
-          mostrar("preview-container");
-        };
-        reader.readAsDataURL(arquivo);
-
-        pararStream();
-        document.getElementById("modal-camera").style.display = "none";
-        document.getElementById("contador-wrapper").style.display = "none";
-
-        esconder("resultado");
-        mostrar("btn-analisar");
-        removerErro();
-
-        status.textContent = "";
-      }, "image/jpeg", 0.95);
-    }
-
-    function tocarClique() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-
-        // Clique mecânico sintético
-        const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
-        }
-
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(1.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-
-        source.connect(gain);
-        gain.connect(ctx.destination);
-        source.start();
-      } catch (e) {
-        console.warn("Som não disponível:", e);
-      }
-    }
-  </script>
-
-  <!-- Modal câmera -->
-  <div id="modal-camera" style="
+<!-- Modal câmera -->
+<div id="modal-camera" style="
   display:none;position:fixed;inset:0;background:#000;
   z-index:9998;flex-direction:column;align-items:center;justify-content:center;">
 
-    <video id="camera-video" autoplay playsinline style="
+  <video id="camera-video" autoplay playsinline style="
     width:100%;max-width:560px;max-height:70vh;object-fit:cover;border-radius:12px;"></video>
 
-    <div id="camera-status" style="
+  <div id="camera-status" style="
     color:#fff;font-family:var(--mono);font-size:14px;
     margin-top:16px;text-align:center;line-height:1.8;"></div>
 
-    <div id="contador-wrapper" style="
+  <div id="contador-wrapper" style="
     display:none;margin-top:12px;
     width:72px;height:72px;position:relative;">
-      <svg width="72" height="72">
-        <circle cx="36" cy="36" r="30" fill="none" stroke="#ffffff33" stroke-width="5" />
-        <circle id="contador-circulo" cx="36" cy="36" r="30" fill="none" stroke="#4cd964" stroke-width="5"
-          stroke-dasharray="188.5" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 36 36)" />
-      </svg>
-      <div id="contador-numero" style="
+    <svg width="72" height="72">
+      <circle cx="36" cy="36" r="30" fill="none" stroke="#ffffff33" stroke-width="5"/>
+      <circle id="contador-circulo" cx="36" cy="36" r="30" fill="none"
+        stroke="#4cd964" stroke-width="5"
+        stroke-dasharray="188.5" stroke-dashoffset="0"
+        stroke-linecap="round"
+        transform="rotate(-90 36 36)"/>
+    </svg>
+    <div id="contador-numero" style="
       position:absolute;inset:0;display:flex;align-items:center;
       justify-content:center;color:#fff;font-size:26px;
       font-family:var(--display);font-weight:800;"></div>
-    </div>
+  </div>
 
-    <div style="display:flex;gap:12px;margin-top:20px;">
-      <button onclick="cancelarCamera()" style="
+  <div style="display:flex;gap:12px;margin-top:20px;">
+    <button onclick="cancelarCamera()" style="
       background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
       color:#fff;border-radius:10px;padding:12px 24px;
       font-family:var(--mono);font-size:13px;cursor:pointer;">
-        ✕ Cancelar
-      </button>
-      <button id="btn-disparar" onclick="iniciarContagem()" style="
+      ✕ Cancelar
+    </button>
+    <button id="btn-disparar" onclick="iniciarContagem()" style="
       background:var(--verde);border:none;color:#fff;
       border-radius:10px;padding:12px 28px;
       font-family:var(--display);font-size:15px;font-weight:700;cursor:pointer;">
-        📷 Fotografar
-      </button>
-    </div>
+      📷 Fotografar
+    </button>
   </div>
+</div>
 
 </body>
-
 </html>
